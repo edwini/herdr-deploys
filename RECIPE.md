@@ -1,21 +1,29 @@
 # Deploys
 
-A Herdr app mod: a left panel with the shown space's repo and branch and the
-deployments of one configured service — Vercel (read-only), Render, Coolify or
-Cloudflare Pages. A row opens the deployment's state, source and build log;
-Render, Coolify and Cloudflare Pages can redeploy; a failed build posts a
-notice. It is a Herdr app mod (gpui-kit), not a TUI plugin.
+A Herdr app mod: a right panel on the same side as Files and Changes, shown
+and hidden from the tab bar the same way, with the shown space's repo and
+branch and the deployments of one configured service — Vercel (read-only),
+Render, Coolify or Cloudflare Pages. A row opens the deployment's state,
+source and build log; Render, Coolify and Cloudflare Pages can redeploy; a
+failed build posts a notice. It is a Herdr app mod (gpui-kit), not a TUI
+plugin.
 
 ![Deploys](preview.png)
 
 ## What you see
 
-The mod docks on the left (`mod.json`: `place: "left"`, `size: 340`,
-`title: "Deploys"`). The panel draws its own card: `theme().background`,
-a 1px `border`, 10px radius, 10px padding, 8px gaps; text is `theme().foreground`
-at 13px for the base and 10.5–12.5px for details. Colour marks state only:
-ready green (`ansi2`), building yellow (`working`/`ansi3`), failed red
-(`ansi1`), queued/canceled `dim`.
+The mod is a panel block, not a docked column (`mod.json`: `place: "none"`,
+`title: "Deploys"`). In the personal layout it sits next to `files` and
+`changes` as a child of the `panel-body` stack with `props: { "bare": true }`;
+a personal clone of the tab bar (`sheet-tabs-deploys`) draws a "Deploys"
+button next to Files and Changes and toggles the `panel` column and stack
+child the same way. Outside a layout (no `bare`) it draws its own card:
+`theme().background`, a 1px `border`, 10px radius; in the right panel
+(`bare`) it draws no card or background and fills the panel column. In both
+cases padding is 10px and gaps are 8px; text is `theme().foreground` at 13px
+for the base and 10.5–12.5px for details. Colour marks state only: ready
+green (`ansi2`), building yellow (`working`/`ansi3`), failed red (`ansi1`),
+queued/canceled `dim`.
 
 **Top bar**: "DEPLOYS" in 11px semibold `dim`; a spinning work icon while
 loading; two 24px icon buttons (refresh, gear for Setup).
@@ -123,7 +131,16 @@ or "BUILD LOG · LAST LINES", then the log as selectable markdown code (last
 
 ## Built from
 
-- `mods/deploys/mod.json`: `{ "place": "left", "size": 340, "title": "Deploys" }`.
+- `mods/deploys/mod.json`: `{ "place": "none", "title": "Deploys" }`.
+- Personal layout block (not shipped in this repo): in the user's
+  `layouts/main-files.json` the `panel-body` stack has
+  `{ "id": "deploys", "type": "block", "content": { "mod": "deploys", "props": { "bare": true } } }`
+  after `files` and `changes`, and the `tabs` block points `content.mod` at
+  `sheet-tabs-deploys`, a `mod.clone` of the shipped `sheet-tabs` that adds
+  `deploys` to `enabled` when the layout has the block, counts its width in
+  `panelWidths`/`iconWidths`, and draws
+  `panelButton("deploys", "Deploys", "mods/deploys/icons/server.svg")` next to
+  Files and Changes.
 - `mods/deploys/main.js`: one `View` (`Deploys`) with screens `loading`,
   `list`, `deployment`, `wizard` (steps `service`, `token`, `account`,
   `project`). Inputs: one masked token `InputState`, a URL one and an Account
@@ -185,9 +202,16 @@ or "BUILD LOG · LAST LINES", then the log as selectable markdown code (last
 - **Check only renders the initial `loading` screen**; the other screens were
   verified in the running app with `deploys.demo` and screenshots. Do not call
   the wizard or detail verified without trying them in the app.
-- **Docking once**: installing the mod docks a `deploys` block into the shown
-  personal layout (`place: "left"`). Delete that block from the layout or
-  remove the mod folder to remove the panel.
+- **Right panel composition**: the panel needs a block in the layout's
+  `panel-body` stack (id `deploys`) and a tab bar that draws its button; the
+  shipped `sheet-tabs` only draws Files and Changes, hence the personal
+  `sheet-tabs-deploys` clone. Toggling the panel is the tab bar's
+  `layout.select { stack: "panel-body", child: "deploys" }` +
+  `layout.show { id: "panel" }` (or `layout.hide { id: "panel" }` when active),
+  with the open panel remembered per space in the tab bar's `panels` storage.
+- **`props().bare`**: without it the mod draws a rounded card; inside the
+  right panel stack the layout passes `bare: true`, matching Files and
+  Changes. Remember to pass it in the layout block.
 - **Secrets**: config tokens are plain JSON in the app home; `chmod 600` runs
   best-effort.
 
@@ -202,6 +226,9 @@ or "BUILD LOG · LAST LINES", then the log as selectable markdown code (last
 - The list header shows the repo name and branch of the shown space, the
   service and project chips, and All/Failed counts; rows show state, message,
   target, branch, time and build duration.
+- In the tab bar, Files, Changes and Deploys sit together; the Deploys button
+  opens the Deploys panel on the right, pressing it again hides the panel, and
+  the choice is remembered for the space like Files and Changes.
 - Clicking a row opens the deployment screen with URL, source, built fields,
   error when present and the build log; Vercel shows "Read-only" and no
   Redeploy; Render, Coolify and Cloudflare Pages show **Redeploy**.

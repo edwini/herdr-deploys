@@ -1,10 +1,12 @@
 # Deploys for Herdr
 
-A [Herdr](https://herdr.dev) app mod: a **left panel** with the shown space's
-repo and branch and the deployments of one configured service — **Vercel**
-(read-only), **Render**, **Coolify** or **Cloudflare Pages**. A row opens the
-deployment's state, source and build log. Render, Coolify and Cloudflare Pages
-can redeploy; a failed build posts a notice.
+A [Herdr](https://herdr.dev) app mod: a **right panel** on the same side as
+**Files** and **Changes**, shown and hidden from the tab bar the same way
+(one panel of the right stack at a time, remembered per space). It shows the
+shown space's repo and branch and the deployments of one configured service —
+**Vercel** (read-only), **Render**, **Coolify** or **Cloudflare Pages**. A row
+opens the deployment's state, source and build log. Render, Coolify and
+Cloudflare Pages can redeploy; a failed build posts a notice.
 
 ![Deploys](preview.png)
 
@@ -17,8 +19,7 @@ With the Herdr CLI (macOS and Linux):
 3. `Cmd/Ctrl+Shift+E` reloads the panel; the gear opens Setup again.
 
 `herdr plugin install` copies `mods/deploys/` into `<app home>/mods/deploys/`
-and merges `keys.json` into the app's `keys.json`. The first time Herdr sees
-the mod folder it docks the panel on the left of the shown layout.
+and merges `keys.json` into the app's `keys.json`.
 
 By hand:
 
@@ -29,10 +30,45 @@ By hand:
 To try it without any token, run `herdr-app do deploys.demo` while the panel is
 shown; the same command leaves demo mode.
 
+## Show and hide it like Files and Changes
+
+Files and Changes are children of the `panel-body` stack in the personal
+layout (`layouts/<name>.json`), and the tab bar (`sheet-tabs`) toggles the
+`panel` column and selects the stack child. The shipped `sheet-tabs` only
+knows the `files` and `changes` buttons, so on this machine the right panel is
+set up with:
+
+1. The block in the layout's right panel stack:
+
+   ```json
+   { "id": "deploys", "type": "block",
+     "content": { "mod": "deploys", "props": { "bare": true } } }
+   ```
+
+   next to `files` and `changes` in `panel-body`'s `children`.
+
+2. A personal copy of the tab bar (`herdr-app do mod.clone '{"name":"sheet-tabs","as":"sheet-tabs-deploys"}'`)
+   with one extra panel button:
+
+   ```js
+   .when(panelIcons && enabled.includes("deploys"), el => el.child(
+     panelButton("deploys", "Deploys", "mods/deploys/icons/server.svg")))
+   ```
+
+   and `deploys` added to `enabled` when the layout has the block. The layout's
+   `tabs` block then points its `content.mod` at `sheet-tabs-deploys`.
+
+The tab bar button selects `deploys` in `panel-body` and shows/hides the
+`panel` column exactly as it does for Files and Changes, and remembers the
+open panel per space (`panels` in the tab bar's storage). `props().bare` makes
+the mod draw without its own rounded card, like Files and Changes do.
+
 ## What you see
 
-The panel draws its own card (`theme().background`, 1px border, 10px radius,
-10px padding). Top to bottom:
+Outside a layout (`props` without `bare`) the panel draws its own card
+(`theme().background`, 1px border, 10px radius, 10px padding). In the right
+panel stack (`props.bare`) it drops the card, background, border and radius
+and fills the panel column like Files and Changes. Top to bottom:
 
 1. **Top bar**: "DEPLOYS", a spinner while loading, a refresh button and the
    Setup button (gear).

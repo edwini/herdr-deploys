@@ -8,7 +8,7 @@
 import { View, div } from "gpui-kit";
 import * as fs from "fs/promises";
 import { v_flex, h_flex, InputState, Input, TextView } from "gpui-base";
-import { spaces, panes, focused, exec, theme, appHome, window, notify, nextCommand, checking } from "herdr";
+import { spaces, panes, focused, exec, theme, appHome, window, notify, nextCommand, checking, props } from "herdr";
 import { tones, tint, stateColor, STATE_WORDS, icon, chip, ago, duration, MONO } from "./look.js";
 import {
   PROVIDERS,
@@ -1486,6 +1486,7 @@ export default class Deploys extends View {
   render() {
     const t = theme();
     const o = tones(t);
+    const bare = Boolean(props()?.bare);
     if (this.screen === "list") {
       this.shown = this.shownRows();
       this.at = Math.max(0, Math.min(this.at, Math.max(0, this.shown.length - 1)));
@@ -1503,10 +1504,7 @@ export default class Deploys extends View {
           cx.notify();
         }
       })
-      .bg(t.background)
-      .border_1()
-      .border_color(t.border)
-      .rounded(10)
+      .when(!bare, (el) => el.bg(t.background).border_1().border_color(t.border).rounded(10))
       .p(10)
       .gap(8)
       .text_size(13)
