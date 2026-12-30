@@ -1,27 +1,27 @@
 #!/bin/sh
-# Installs the Vercel mod into the Herdr desktop app. `herdr plugin install`
+# Installs the Deploys mod into the Herdr desktop app. `herdr plugin install`
 # and `herdr plugin update` run it from the root of this repo.
 #
-# 1. Copies mods/vercel/ to <app home>/mods/vercel/. An update replaces the
+# 1. Copies mods/deploys/ to <app home>/mods/deploys/. An update replaces the
 #    files there.
-# 2. Adds the keys of keys.json to <app home>/keys.json: cmd-e opens the
-#    popup, and the "mod:vercel" block gives Esc to the mod. A key
-#    that is already bound stays as it is.
+# 2. Adds the keys of keys.json to <app home>/keys.json: cmd-shift-e reloads
+#    the panel and the "mod:deploys" block gives Esc to the mod. A key that is
+#    already bound stays as it is.
 #
 # The app home is $HERDR_APP_HOME, else ~/.config/herdr-app.
 set -eu
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 app="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
-dest="$app/mods/vercel"
+dest="$app/mods/deploys"
 
 mkdir -p "$app/mods"
-tmp="$app/mods/.vercel.new"
+tmp="$app/mods/.deploys.new"
 rm -rf "$tmp"
-cp -R "$root/mods/vercel" "$tmp"
+cp -R "$root/mods/deploys" "$tmp"
 rm -rf "$dest"
 mv "$tmp" "$dest"
-echo "Installed the Vercel mod in $dest"
+echo "Installed the Deploys mod in $dest"
 
 if ! command -v python3 >/dev/null 2>&1; then
   echo "python3 is not available, so keys.json did not change."
@@ -53,12 +53,12 @@ for section, binds in add.items():
             added.append(f"{section} {k}")
 
 if added:
-    tmp = dst + ".vercel-tmp"
+    tmp = dst + ".deploys-tmp"
     with open(tmp, "w") as f:
         json.dump(keys, f, indent=2, ensure_ascii=False)
         f.write("\n")
     os.replace(tmp, dst)
     print("Added keys: " + ", ".join(added))
 for k in kept:
-    print(f"Did not change {k}: it is already bound. Bind mod.open:vercel to another key.")
+    print(f"Did not change {k}: it is already bound. Bind the command in keys.json to another key yourself.")
 PY

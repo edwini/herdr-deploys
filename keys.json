@@ -1,8 +1,8 @@
 {
   "global": {
-    "cmd-e": "mod.open:vercel"
+    "cmd-shift-e": "deploys.reload"
   },
-  "mod:vercel": {
-    "escape": "vercel.escape"
+  "mod:deploys": {
+    "escape": "deploys.escape"
   }
 }

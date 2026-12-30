@@ -2,14 +2,14 @@
 # marketplace (https://herdr.dev/plugins/).
 #
 # This repo holds a mod for the Herdr desktop app, not a TUI plugin. The
-# [[build]] step installs the mod: it copies mods/vercel/ into the mods folder
-# of the Herdr app and binds cmd-e in its keys.json. It has no TUI actions or
-# panes.
+# [[build]] step installs the mod: it copies mods/deploys/ into the mods
+# folder of the Herdr app and adds its keys to the app's keys.json. It has no
+# TUI actions or panes.
 
-id = "herdr-vercel"
-name = "Vercel (Herdr app mod)"
-version = "0.1.0"
-description = "Your Vercel deployments in a popup in the Herdr desktop app, in the look of Herdr's Linear popup. Installs the app mod."
+id = "herdr-deploys"
+name = "Deploys (Herdr app mod)"
+version = "0.2.0"
+description = "A left panel in the Herdr desktop app with the shown space's repo and branch and the deployments of Vercel (read-only), Render, Coolify or Cloudflare Pages: state, build log, redeploy and failure notices."
 min_herdr_version = "0.7.0"
 platforms = ["linux", "macos"]
 

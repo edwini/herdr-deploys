@@ -6,7 +6,7 @@ import { div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 
 // The mod's own icons, from the app's home folder, tinted with the text colour.
-const ICONS = "mods/vercel/icons";
+const ICONS = "mods/deploys/icons";
 
 // The faces: the app's own for words, mono for what you'd type (branches,
 // machines, keys). JetBrains Mono ships with Herdr.
