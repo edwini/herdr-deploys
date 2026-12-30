@@ -1037,7 +1037,7 @@ export default class Deploys extends View {
       .child(h_flex().flex_1().min_w(0).gap(6).flex_wrap().items_center().children([kids].flat().filter(Boolean)));
   }
 
-  backButton(o, label) {
+  backButton(o, label, click = (cx) => this.back(cx)) {
     return h_flex()
       .id("deploys-back")
       .flex_none()
@@ -1051,7 +1051,7 @@ export default class Deploys extends View {
       .on_click((_e, cx) => {
         cx.stop_propagation();
         this.keys.focus();
-        this.back(cx);
+        click(cx);
       })
       .child(icon("back", o.muted, 13))
       .child(div().text_size(11.5).text_color(o.muted).child(label));
@@ -1313,7 +1313,7 @@ export default class Deploys extends View {
           h_flex()
             .gap(6)
             .items_center()
-            .child(this.backButton(o, "Services"))
+            .child(this.backButton(o, "Services", (cx) => this.wizBack(cx)))
             .child(div().text_size(13).font_semibold().text_color(o.fg).child(p?.name ?? "Setup")),
         )
         .child(
@@ -1368,7 +1368,7 @@ export default class Deploys extends View {
           h_flex()
             .gap(6)
             .items_center()
-            .child(this.backButton(o, "Token"))
+            .child(this.backButton(o, "Token", (cx) => this.wizBack(cx)))
             .child(div().text_size(13).font_semibold().text_color(o.fg).child("Cloudflare account")),
         )
         .child(div().text_size(11.5).text_color(o.muted).child("Choose the account with your Pages projects."))
@@ -1409,7 +1409,7 @@ export default class Deploys extends View {
           h_flex()
             .gap(6)
             .items_center()
-            .child(this.backButton(o, "Token"))
+            .child(this.backButton(o, "Token", (cx) => this.wizBack(cx)))
             .child(div().text_size(13).font_semibold().text_color(o.fg).child(p?.name ?? "Setup")),
         )
         .child(div().text_size(11.5).text_color(o.muted).child("Choose the project to watch."))
